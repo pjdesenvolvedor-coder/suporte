@@ -1,6 +1,6 @@
 'use client';
-import { useFormState, useFormStatus } from 'react-dom';
-import { useEffect, useRef } from 'react';
+import { useFormStatus } from 'react-dom';
+import { useEffect, useRef, useActionState } from 'react';
 import { startChat, type StartChatState } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
@@ -21,7 +21,7 @@ function SubmitButton() {
 }
 
 export default function TicketSubmissionForm() {
-  const [state, dispatch] = useFormState(startChat, initialState);
+  const [state, dispatch] = useActionState(startChat, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
 

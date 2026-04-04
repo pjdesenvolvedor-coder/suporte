@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useState, useRef, useEffect, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Ticket } from '@/lib/definitions';
 import { createTicket, type SubmissionState } from '@/lib/actions';
 import { Send, Loader2 } from 'lucide-react';
@@ -30,7 +30,7 @@ export default function ChatInterface({
   whatsappNumber: string;
 }) {
   const [tickets, setTickets] = useState(initialTickets);
-  const [state, formAction] = useFormState(createTicket, initialState);
+  const [state, formAction] = useActionState(createTicket, initialState);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
