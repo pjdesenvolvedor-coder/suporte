@@ -1,6 +1,6 @@
 'use client';
-import { useFormStatus } from 'react-dom';
 import { useActionState, useEffect, useRef } from 'react';
+import { useFormStatus } from 'react-dom';
 import { startChat, type StartChatState } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
@@ -13,7 +13,7 @@ const initialState: StartChatState = { message: null, errors: {}, success: false
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" className="w-full" disabled={pending} size="lg">
+    <Button type="submit" className="w-full rounded-full" disabled={pending} size="lg">
       {pending ? 'Enviando...' : 'Solicitar Suporte'}
     </Button>
   );
@@ -48,7 +48,7 @@ export default function TicketSubmissionForm() {
   }, [state, toast]);
 
   return (
-    <form action={dispatch} ref={formRef} className="bg-card/80 border border-white/10 rounded-lg p-6 space-y-6">
+    <form action={dispatch} ref={formRef} className="space-y-6">
       <div className="space-y-2">
         <Label htmlFor="whatsappNumber" className="text-card-foreground/80 font-normal">Digite seu número de WhatsApp</Label>
         <div className="relative flex items-center">
@@ -58,7 +58,7 @@ export default function TicketSubmissionForm() {
             name="whatsappNumber"
             placeholder="(XX) XXXXX-XXXX"
             required
-            className="pl-10 border-0 bg-black/30"
+            className="pl-10 border-0 bg-black/30 rounded-full"
           />
         </div>
         {state.errors?.whatsappNumber && <p className="text-sm text-destructive mt-1">{state.errors.whatsappNumber[0]}</p>}
