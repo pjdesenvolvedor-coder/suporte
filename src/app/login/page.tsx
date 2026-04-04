@@ -5,8 +5,8 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-primary">Suporte Ágil</h1>
-          <p className="text-muted-foreground">Acesso Administrativo</p>
+          <h1 className="font-headline text-5xl tracking-wider text-primary">PJ CONTAS</h1>
+          <p className="text-muted-foreground mt-2">Acesso Administrativo</p>
         </div>
         <LoginForm />
       </div>
