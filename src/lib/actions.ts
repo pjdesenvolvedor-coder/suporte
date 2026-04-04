@@ -1,4 +1,3 @@
-
 'use server';
 
 import { z } from 'zod';
@@ -30,6 +29,38 @@ export async function logout() {
   redirect('/login');
 }
 
+// --- "LOGIN" ACTION ---
+const WhatsappLoginSchema = z.object({
+  whatsappNumber: z.string().min(10, { message: 'Por favor, insira um número de WhatsApp válido.' }),
+});
+
+export type StartChatState = {
+  errors?: {
+    whatsappNumber?: string[];
+  };
+  message?: string | null;
+  success?: boolean;
+};
+
+export async function startChat(prevState: StartChatState, formData: FormData): Promise<StartChatState> {
+  const validatedFields = WhatsappLoginSchema.safeParse({
+    whatsappNumber: formData.get('whatsappNumber'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Erro de validação. Por favor, corrija o campo.',
+      success: false,
+    };
+  }
+
+  const { whatsappNumber } = validatedFields.data;
+  const sanitizedNumber = whatsappNumber.replace(/\D/g, '');
+
+  redirect(`/tickets/${sanitizedNumber}`);
+}
+
 
 // --- TICKET ACTIONS ---
 
@@ -45,6 +76,7 @@ export type SubmissionState = {
   };
   message?: string | null;
   success?: boolean;
+  newTicket?: Ticket;
 };
 
 export async function createTicket(prevState: SubmissionState, formData: FormData): Promise<SubmissionState> {
@@ -78,8 +110,10 @@ export async function createTicket(prevState: SubmissionState, formData: FormDat
     tickets.unshift(newTicket);
 
     revalidatePath('/admin');
+    const sanitizedNumber = whatsappNumber.replace(/\D/g, '');
+    revalidatePath(`/tickets/${sanitizedNumber}`);
     
-    return { message: `Ticket ${newTicket.id} criado com sucesso!`, success: true };
+    return { message: `Ticket ${newTicket.id} criado com sucesso!`, success: true, newTicket };
   } catch (error) {
     console.error('Failed to create ticket:', error);
     return { message: 'Erro no servidor ao tentar criar o ticket.', success: false };
