@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 
 import { tickets } from './data'; // In a real app, this would be a database.
-import type { Ticket, TicketStatus } from './definitions';
+import type { Ticket, TicketStatus, TicketCategory } from './definitions';
 import { classifyTicket } from '@/ai/flows/classify-ticket-flow';
 import { generateResponseDraft } from '@/ai/flows/generate-response-draft-flow';
 
@@ -95,15 +95,22 @@ export async function createTicket(prevState: SubmissionState, formData: FormDat
   
   const { whatsappNumber, description } = validatedFields.data;
 
+  let ticketCategory: TicketCategory | null = 'Outro';
   try {
     const classification = await classifyTicket({ ticketDescription: description });
+    ticketCategory = classification.category;
+  } catch (error) {
+    console.error('AI classification failed, falling back to default category:', error);
+    // Fallback to 'Outro' category if AI fails
+  }
 
+  try {
     const newTicket: Ticket = {
       id: `TKT-${String(Date.now()).slice(-5)}`,
       whatsappNumber,
       description,
       status: 'Aberto',
-      category: classification.category,
+      category: ticketCategory,
       createdAt: new Date().toISOString(),
     };
 
@@ -115,7 +122,7 @@ export async function createTicket(prevState: SubmissionState, formData: FormDat
     
     return { message: `Ticket ${newTicket.id} criado com sucesso!`, success: true, newTicket };
   } catch (error) {
-    console.error('Failed to create ticket:', error);
+    console.error('Failed to save ticket:', error);
     return { message: 'Erro no servidor ao tentar criar o ticket.', success: false };
   }
 }
