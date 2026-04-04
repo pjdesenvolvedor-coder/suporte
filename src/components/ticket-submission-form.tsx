@@ -58,7 +58,7 @@ export default function TicketSubmissionForm() {
             name="whatsappNumber"
             placeholder="(XX) XXXXX-XXXX"
             required
-            className="pl-10 border-0 bg-black/30 rounded-full"
+            className="pl-10 bg-black/30 rounded-full border border-border focus:border-primary transition-colors"
           />
         </div>
         {state.errors?.whatsappNumber && <p className="text-sm text-destructive mt-1">{state.errors.whatsappNumber[0]}</p>}
