@@ -12,7 +12,7 @@ import { generateResponseDraft } from '@/ai/flows/generate-response-draft-flow';
 
 // --- AUTH ACTIONS ---
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Ae@1234Br';
 const AUTH_COOKIE_NAME = 'suporte-agil-auth';
 
 export async function login(prevState: { message: string } | undefined, formData: FormData) {
