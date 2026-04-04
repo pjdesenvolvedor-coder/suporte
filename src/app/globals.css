@@ -64,3 +64,39 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .neon-card {
+    @apply relative w-[350px] p-[30px] rounded-2xl text-center text-white overflow-hidden;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+  }
+
+  .neon-card::before {
+    content: "";
+    @apply absolute inset-[-2px] rounded-2xl z-[0];
+    background: conic-gradient(
+      from 0deg,
+      transparent,
+      hsl(var(--primary)),
+      transparent,
+      transparent
+    );
+    animation: rotate 3s linear infinite;
+  }
+
+  .neon-card::after {
+    content: "";
+    @apply absolute inset-[2px] rounded-[18px] z-[1];
+    background: rgba(0, 0, 0, 0.9);
+  }
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
