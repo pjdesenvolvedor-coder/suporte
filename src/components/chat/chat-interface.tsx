@@ -74,7 +74,7 @@ function CreateTicketDialog({
         <DialogHeader>
           <DialogTitle>Abrir Novo Ticket</DialogTitle>
           <DialogDescription>
-            Descreva seu problema ou dúvida abaixo. Nossa equipe responderá em breve.
+            Descreva seu problema ou dúvida abaixo. Nossa equipe responderá em até 24 horas após a solicitação.
           </DialogDescription>
         </DialogHeader>
         <form action={formAction} ref={formRef} className="mt-4">
