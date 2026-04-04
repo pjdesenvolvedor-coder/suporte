@@ -140,7 +140,7 @@ export default function ChatInterface({
           </div>
           <div className="space-y-3">
             {sortedTickets.map(ticket => (
-              <TicketListItem key={ticket.id} ticket={ticket} />
+              <TicketListItem key={ticket.id} ticket={ticket} whatsappNumber={whatsappNumber} />
             ))}
           </div>
         </div>

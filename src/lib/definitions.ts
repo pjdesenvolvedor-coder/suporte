@@ -7,12 +7,21 @@ export type TicketCategory =
   | 'Renovação'
   | 'Outro';
 
+export type Message = {
+  id: string;
+  sender: 'user' | 'admin';
+  text: string;
+  imageUrl?: string;
+  createdAt: string;
+};
+
 export type Ticket = {
   id: string;
   whatsappNumber: string;
-  description: string;
+  description: string; // Used for ticket list summary
   status: TicketStatus;
   category: TicketCategory | null;
   createdAt: string;
   responseDraft?: string;
+  messages: Message[];
 };

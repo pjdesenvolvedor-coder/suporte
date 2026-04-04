@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 
 import { tickets } from './data'; // In a real app, this would be a database.
-import type { Ticket, TicketStatus, TicketCategory } from './definitions';
+import type { Ticket, TicketStatus, TicketCategory, Message } from './definitions';
 import { classifyTicket } from '@/ai/flows/classify-ticket-flow';
 import { generateResponseDraft } from '@/ai/flows/generate-response-draft-flow';
 
@@ -101,17 +101,23 @@ export async function createTicket(prevState: SubmissionState, formData: FormDat
     ticketCategory = classification.category;
   } catch (error) {
     console.error('AI classification failed, falling back to default category:', error);
-    // Fallback to 'Outro' category if AI fails
   }
 
   try {
+    const createdAt = new Date().toISOString();
     const newTicket: Ticket = {
       id: `TKT-${String(Date.now()).slice(-5)}`,
       whatsappNumber,
       description,
       status: 'Aberto',
       category: ticketCategory,
-      createdAt: new Date().toISOString(),
+      createdAt,
+      messages: [{
+        id: `msg-${Date.now()}`,
+        sender: 'user',
+        text: description,
+        createdAt: createdAt,
+      }]
     };
 
     tickets.unshift(newTicket);
@@ -160,4 +166,70 @@ export async function generateDraftForTicket(ticketId: string) {
      console.error('AI draft generation failed:', error);
      return { success: false, message: 'Falha ao gerar o rascunho.' };
    }
+}
+
+export type SendMessageState = {
+    errors?: {
+      message?: string[];
+    };
+    message?: string | null;
+    success?: boolean;
+};
+  
+const SendMessageSchema = z.object({
+    ticketId: z.string(),
+    whatsappNumber: z.string(),
+    text: z.string().optional(),
+    imageUrl: z.string().optional(),
+});
+  
+export async function sendMessage(prevState: SendMessageState, formData: FormData): Promise<SendMessageState> {
+    const validatedFields = SendMessageSchema.safeParse({
+      ticketId: formData.get('ticketId'),
+      whatsappNumber: formData.get('whatsappNumber'),
+      text: formData.get('text'),
+      imageUrl: formData.get('imageUrl'),
+    });
+  
+    if (!validatedFields.success) {
+      return {
+        message: 'Dados inválidos.',
+        success: false,
+      };
+    }
+    
+    const { ticketId, whatsappNumber, text, imageUrl } = validatedFields.data;
+  
+    if (!text && !imageUrl) {
+        return {
+            errors: { message: ['A mensagem não pode estar vazia.'] },
+            message: 'Mensagem vazia.',
+            success: false,
+        }
+    }
+  
+    const ticketIndex = tickets.findIndex(t => t.id === ticketId);
+  
+    if (ticketIndex === -1) {
+      return { message: 'Ticket não encontrado.', success: false };
+    }
+    
+    const newMessage: Message = {
+      id: `msg-${Date.now()}`,
+      sender: 'user' as const,
+      text: text || '',
+      imageUrl: imageUrl,
+      createdAt: new Date().toISOString(),
+    };
+  
+    tickets[ticketIndex].messages.push(newMessage);
+    
+    if (tickets[ticketIndex].status === 'Resolvido') {
+      tickets[ticketIndex].status = 'Em Andamento';
+    }
+  
+    revalidatePath(`/tickets/${whatsappNumber}/${ticketId}`);
+    revalidatePath('/admin');
+  
+    return { success: true, message: 'Mensagem enviada.' };
 }
