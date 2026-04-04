@@ -1,0 +1,122 @@
+
+'use server';
+
+import { z } from 'zod';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+
+import { tickets } from './data'; // In a real app, this would be a database.
+import type { Ticket, TicketStatus } from './definitions';
+import { classifyTicket } from '@/ai/flows/classify-ticket-flow';
+import { generateResponseDraft } from '@/ai/flows/generate-response-draft-flow';
+
+// --- AUTH ACTIONS ---
+
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const AUTH_COOKIE_NAME = 'suporte-agil-auth';
+
+export async function login(prevState: { message: string } | undefined, formData: FormData) {
+  const password = formData.get('password');
+  if (password === ADMIN_PASSWORD) {
+    cookies().set(AUTH_COOKIE_NAME, 'true', { httpOnly: true, path: '/' });
+    redirect('/admin');
+  }
+  return { message: 'Senha incorreta.' };
+}
+
+export async function logout() {
+  cookies().delete(AUTH_COOKIE_NAME);
+  redirect('/login');
+}
+
+
+// --- TICKET ACTIONS ---
+
+const TicketSchema = z.object({
+  whatsappNumber: z.string().min(10, { message: 'Por favor, insira um número de WhatsApp válido.' }),
+  description: z.string().min(10, { message: 'A descrição precisa ter pelo menos 10 caracteres.' }),
+});
+
+export type SubmissionState = {
+  errors?: {
+    whatsappNumber?: string[];
+    description?: string[];
+  };
+  message?: string | null;
+  success?: boolean;
+};
+
+export async function createTicket(prevState: SubmissionState, formData: FormData): Promise<SubmissionState> {
+  const validatedFields = TicketSchema.safeParse({
+    whatsappNumber: formData.get('whatsappNumber'),
+    description: formData.get('description'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Erro de validação. Por favor, corrija os campos.',
+      success: false,
+    };
+  }
+  
+  const { whatsappNumber, description } = validatedFields.data;
+
+  try {
+    const classification = await classifyTicket({ ticketDescription: description });
+
+    const newTicket: Ticket = {
+      id: `TKT-${String(Date.now()).slice(-5)}`,
+      whatsappNumber,
+      description,
+      status: 'Aberto',
+      category: classification.category,
+      createdAt: new Date().toISOString(),
+    };
+
+    tickets.unshift(newTicket);
+
+    revalidatePath('/admin');
+    
+    return { message: `Ticket ${newTicket.id} criado com sucesso!`, success: true };
+  } catch (error) {
+    console.error('Failed to create ticket:', error);
+    return { message: 'Erro no servidor ao tentar criar o ticket.', success: false };
+  }
+}
+
+export async function updateTicketStatus(ticketId: string, status: TicketStatus) {
+  const ticketIndex = tickets.findIndex(t => t.id === ticketId);
+  if (ticketIndex === -1) {
+    return { success: false, message: 'Ticket não encontrado.' };
+  }
+  
+  tickets[ticketIndex].status = status;
+  revalidatePath('/admin');
+  
+  return { success: true, message: 'Status do ticket atualizado.' };
+}
+
+
+export async function generateDraftForTicket(ticketId: string) {
+   const ticket = tickets.find(t => t.id === ticketId);
+   if (!ticket) {
+     return { success: false, message: 'Ticket não encontrado.' };
+   }
+   
+   try {
+     const result = await generateResponseDraft({
+       ticketDescription: ticket.category || 'Geral',
+       customerQuestion: ticket.description,
+     });
+     
+     ticket.responseDraft = result.draftResponse;
+     revalidatePath('/admin');
+     
+     return { success: true, draft: result.draftResponse };
+   } catch (error) {
+     console.error('AI draft generation failed:', error);
+     return { success: false, message: 'Falha ao gerar o rascunho.' };
+   }
+}
