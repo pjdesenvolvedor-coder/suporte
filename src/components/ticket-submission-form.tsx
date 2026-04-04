@@ -4,7 +4,6 @@ import { useActionState, useEffect, useRef } from 'react';
 import { startChat, type StartChatState } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -49,28 +48,22 @@ export default function TicketSubmissionForm() {
   }, [state, toast]);
 
   return (
-    <form action={dispatch} ref={formRef}>
-      <Card className="bg-card/70 border-white/10 shadow-lg shadow-primary/10">
-        <CardContent className="space-y-4 pt-6">
-          <div className="space-y-2">
-            <Label htmlFor="whatsappNumber" className="px-1 text-card-foreground/80">Digite seu número de WhatsApp</Label>
-            <div className="relative flex items-center">
-              <WhatsAppIcon className="absolute left-3 h-5 w-5 text-green-500" />
-              <Input
-                id="whatsappNumber"
-                name="whatsappNumber"
-                placeholder="(XX) XXXXX-XXXX"
-                required
-                className="pl-10"
-              />
-            </div>
-            {state.errors?.whatsappNumber && <p className="text-sm text-destructive mt-1">{state.errors.whatsappNumber[0]}</p>}
-          </div>
-        </CardContent>
-        <CardFooter>
-          <SubmitButton />
-        </CardFooter>
-      </Card>
+    <form action={dispatch} ref={formRef} className="bg-card/80 border border-white/10 rounded-lg p-6 space-y-6">
+      <div className="space-y-2">
+        <Label htmlFor="whatsappNumber" className="text-card-foreground/80 font-normal">Digite seu número de WhatsApp</Label>
+        <div className="relative flex items-center">
+          <WhatsAppIcon className="absolute left-3 h-5 w-5 text-green-500" />
+          <Input
+            id="whatsappNumber"
+            name="whatsappNumber"
+            placeholder="(XX) XXXXX-XXXX"
+            required
+            className="pl-10 border-0 bg-black/30"
+          />
+        </div>
+        {state.errors?.whatsappNumber && <p className="text-sm text-destructive mt-1">{state.errors.whatsappNumber[0]}</p>}
+      </div>
+      <SubmitButton />
     </form>
   );
 }

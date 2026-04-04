@@ -5,7 +5,7 @@ export default function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-background">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="font-headline text-6xl tracking-wider">
+          <h1 className="font-headline text-6xl">
             <span className="text-primary">PJ CONTAS</span>
             <span className="block text-foreground">SUPORTE</span>
           </h1>
