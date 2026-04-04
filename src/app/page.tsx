@@ -42,7 +42,7 @@ export default function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center p-8 bg-background">
       <div className="neon-card">
         <div className="relative z-[2]">
-          <h1 className="font-headline text-[34px] tracking-[3px] m-0">
+          <h1 className="font-headline text-[34px] m-0">
             <span className="text-primary">PJ CONTAS</span>
             <br />
             <span className="text-white">SUPORTE</span>
