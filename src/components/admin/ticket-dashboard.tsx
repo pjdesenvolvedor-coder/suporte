@@ -22,13 +22,15 @@ export default function TicketDashboard({ tickets, selectedTicket: initialSelect
   const handleTicketSelect = (ticket: Ticket) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('ticketId', ticket.id);
-    router.push(`${pathname}?${params.toString()}`);
+    const query = Object.fromEntries(params.entries());
+    router.push({ pathname, query });
   };
 
   const handleSheetClose = () => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete('ticketId');
-    router.push(`${pathname}?${params.toString()}`);
+    const query = Object.fromEntries(params.entries());
+    router.push({ pathname, query });
   };
 
   return (
