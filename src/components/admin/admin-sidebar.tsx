@@ -36,22 +36,17 @@ export default function AdminSidebar() {
           <SidebarGroupLabel>Filtros de Status</SidebarGroupLabel>
           <SidebarMenu>
             {statusFilters.map((filter) => {
-              const currentQuery = Object.fromEntries(searchParams.entries());
-              const newQuery: { [key: string]: string | undefined } = { ...currentQuery };
-
+              const params = new URLSearchParams(searchParams.toString());
               if (filter.status) {
-                newQuery.status = filter.status;
+                params.set('status', filter.status);
               } else {
-                delete newQuery.status;
+                params.delete('status');
               }
-              delete newQuery.ticketId;
-              
-              const href = {
-                pathname: pathname,
-                query: newQuery,
-              };
+              params.delete('ticketId');
 
+              const href = `${pathname}?${params.toString()}`;
               const isActive = currentStatus === filter.status || (currentStatus === null && filter.status === undefined);
+
               return (
                 <SidebarMenuItem key={filter.name}>
                   <SidebarMenuButton asChild isActive={isActive}>
