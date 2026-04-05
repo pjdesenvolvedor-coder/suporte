@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -34,6 +33,8 @@ export default function AdminSidebar() {
     } else {
       params.delete(name);
     }
+    // Also remove ticketId so the sheet closes when the filter changes
+    params.delete('ticketId');
     return params.toString();
   };
 
@@ -51,12 +52,12 @@ export default function AdminSidebar() {
               const isActive = currentStatus === filter.status || (currentStatus === null && filter.status === undefined);
               return (
                 <SidebarMenuItem key={filter.name}>
-                  <Link href={href} className="w-full">
-                    <SidebarMenuButton isActive={isActive}>
+                  <SidebarMenuButton asChild isActive={isActive}>
+                    <Link href={href}>
                       <filter.icon />
                       <span>{filter.name}</span>
-                    </SidebarMenuButton>
-                  </Link>
+                    </Link>
+                  </SidebarMenuButton>
                 </SidebarMenuItem>
               );
             })}
