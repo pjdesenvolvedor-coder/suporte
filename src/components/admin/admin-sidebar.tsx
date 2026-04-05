@@ -26,18 +26,6 @@ export default function AdminSidebar() {
   const searchParams = useSearchParams();
   const currentStatus = searchParams.get('status');
 
-  const createQueryString = (name: string, value: string | undefined) => {
-    const params = new URLSearchParams(searchParams);
-    if (value) {
-      params.set(name, value);
-    } else {
-      params.delete(name);
-    }
-    // Also remove ticketId so the sheet closes when the filter changes
-    params.delete('ticketId');
-    return params.toString();
-  };
-
   return (
     <>
       <SidebarHeader>
@@ -48,7 +36,21 @@ export default function AdminSidebar() {
           <SidebarGroupLabel>Filtros de Status</SidebarGroupLabel>
           <SidebarMenu>
             {statusFilters.map((filter) => {
-              const href = `${pathname}?${createQueryString('status', filter.status)}`;
+              const currentQuery = Object.fromEntries(searchParams.entries());
+              const newQuery: { [key: string]: string | undefined } = { ...currentQuery };
+
+              if (filter.status) {
+                newQuery.status = filter.status;
+              } else {
+                delete newQuery.status;
+              }
+              delete newQuery.ticketId;
+              
+              const href = {
+                pathname: pathname,
+                query: newQuery,
+              };
+
               const isActive = currentStatus === filter.status || (currentStatus === null && filter.status === undefined);
               return (
                 <SidebarMenuItem key={filter.name}>
